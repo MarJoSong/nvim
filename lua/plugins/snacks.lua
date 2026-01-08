@@ -1,8 +1,9 @@
 return {
-  {
-    "snacks.nvim",
-    opts = {
-      scroll = { enabled = false },
+    {
+        "snacks.nvim",
+        opts = {
+            -- 优化性能时打开
+            -- scroll = { enabled = false },
+        },
     },
-  },
 }

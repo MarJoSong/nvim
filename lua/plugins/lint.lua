@@ -5,6 +5,7 @@ return {
         linters_by_ft = {
             cpp = { "cpplint" },
             cuda = { "cpplint" },
+            python = { "ruff" },
         },
         -- 修改 cpplint 的默认行为
         linters = {
