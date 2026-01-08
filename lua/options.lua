@@ -1,10 +1,14 @@
 vim.g.autoformat = false
 vim.opt.wrap = true
-vim.o.timeoutlen = 1000 -- 给自己留出一秒钟的反应时间
+vim.o.timeoutlen = 500 -- 给自己留出半秒钟的反应时间
+
+vim.opt.expandtab = true
+vim.opt.shiftwidth = 4 -- 每一级缩进的空格数
+vim.opt.tabstop = 4 -- 一个 Tab 字符显示的宽度
+vim.opt.softtabstop = 4 -- 插入模式下按 Tab 键实际输入的空格数
 
 -- 开启列表模式
 vim.opt.list = true
-
 -- 自定义不同符号的显示样式
 vim.opt.listchars = {
   tab = ">-", -- Tab 显示为一条竖线加空格
