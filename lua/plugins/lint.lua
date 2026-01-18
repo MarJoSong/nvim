@@ -1,8 +1,8 @@
 return {
     "mfussenegger/nvim-lint",
     opts = {
-        -- 告诉 nvim-lint 哪些文件类型使用 cpplint
         linters_by_ft = {
+            cmake = { "cmakelint" },
             cpp = { "cpplint" },
             cuda = { "cpplint" },
             python = { "ruff" },
