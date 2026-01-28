@@ -15,9 +15,27 @@ vim.opt.softtabstop = 4 -- 插入模式下按 Tab 键实际输入的空格数
 vim.opt.list = true
 -- 自定义不同符号的显示样式
 vim.opt.listchars = {
-  tab = ">-", -- Tab 显示为一条竖线加空格
-  trail = "•", -- 行尾多余的空格显示为一个小点
-  nbsp = "␣", -- 不换行空格
-  extends = "»", -- 当行太长超出屏幕时，末尾显示的符号
-  precedes = "«", -- 当行太长超出屏幕时，开头显示的符号
+    tab = ">-", -- Tab 显示为一条竖线加空格
+    trail = "•", -- 行尾多余的空格显示为一个小点
+    nbsp = "␣", -- 不换行空格
+    extends = "»", -- 当行太长超出屏幕时，末尾显示的符号
+    precedes = "«", -- 当行太长超出屏幕时，开头显示的符号
 }
+
+-- 启用系统剪贴板同步到 Neovim 的 unnamedplus 寄存器
+vim.opt.clipboard = "unnamedplus"
+-- 在 Neovim 0.10+ 中，默认就会尝试使用 OSC 52
+-- 但为了确保在 tmux 等复杂环境下 100% 成功，我们可以显式定义它
+if vim.env.SSH_TTY or vim.env.TMUX then
+    vim.g.clipboard = {
+        name = "OSC 52",
+        copy = {
+            ["+"] = require("vim.ui.clipboard.osc52").copy("+"),
+            ["*"] = require("vim.ui.clipboard.osc52").copy("*"),
+        },
+        paste = {
+            ["+"] = require("vim.ui.clipboard.osc52").paste("+"),
+            ["*"] = require("vim.ui.clipboard.osc52").paste("*"),
+        },
+    }
+end
