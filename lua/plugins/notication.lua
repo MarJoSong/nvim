@@ -74,6 +74,17 @@ return {
                     end)
                 )
             end
+
+            vim.api.nvim_create_autocmd("VimLeavePre", {
+                callback = function()
+                    -- 同样使用 [m] 技巧确保精准杀掉订阅进程
+                    os.execute(string.format("pkill -f '[m]osquitto_sub.*%s'", topic))
+                    if _G.mqtt_timer then
+                        _G.mqtt_timer:stop()
+                        _G.mqtt_timer:close()
+                    end
+                end,
+            })
         end,
     },
 }
