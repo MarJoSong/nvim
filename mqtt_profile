@@ -1,5 +1,7 @@
+mqtt_cli=$(hostname)
+
 function nmsg() {
-    mosquitto_pub -h lic.mindopt.alibaba.net -t "lazyvim/alerts" -m "[$HOSTNAME] $1"
+    mosquitto_pub -h lic.mindopt.alibaba.net -t "lazyvim/alerts" -m "[$mqtt_cli] $1"
 }
 
 function ncall() {
@@ -10,12 +12,10 @@ function ncall() {
         return 1
     fi
 
-    # 执行原始命令
     "$@"
     local exit_code=$?
 
-    # 构造并发送消息：[主机名] 指令: xxx | 状态: xxx
-    local msg="[$HOSTNAME] $exit_code: $cmd_str"
+    local msg="[$mqtt_cli] $exit_code: $cmd_str"
 
     # 发送消息到你的 MQTT 服务器
     mosquitto_pub -h lic.mindopt.alibaba.net -t "lazyvim/alerts" -m "$msg"
