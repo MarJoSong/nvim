@@ -8,24 +8,45 @@ return {
             local port = "1883"
             local topic = "lazyvim/alerts"
 
-            -- 启动后台订阅, 查找是否已经有针对该 topic 的 mosquitto_sub 进程
-            local check_cmd = string.format("pgrep -f '[m]osquitto_sub.*%s'", topic)
-            local handle = io.popen(check_cmd)
-            local running_pid = ""
-            if handle ~= nil then
-                running_pid = handle:read("*a")
-
-                handle:close()
-            end
-
-            if running_pid == "" then
-                -- 只有没找到进程时才启动
-                local cmd =
-                    string.format("nohup mosquitto_sub -h %s -p %s -t %s >> %s 2>&1 &", broker, port, topic, msg_file)
-                os.execute(cmd)
-                -- 并在 Neovim 里记录状态
-                vim.g.mqtt_started = true
-            end
+            -- 异步检查并启动 mosquitto_sub
+            vim.system({ "pgrep", "-f", string.format("[m]osquitto_sub.*%s", topic) }, { text = true }, function(obj)
+                -- 如果返回码非 0，说明没找到进程，准备启动
+                if obj.code ~= 0 then
+                    vim.schedule(function()
+                        -- 使用 vim.system 异步启动，无需 nohup
+                        -- stdout/stderr 直接重定向到文件
+                        vim.system({
+                            "mosquitto_sub",
+                            "-h",
+                            broker,
+                            "-p",
+                            port,
+                            "-t",
+                            topic,
+                        }, {
+                            stdout = function(err, data)
+                                if data then
+                                    local f = io.open(msg_file, "a")
+                                    if f then
+                                        f:write(data)
+                                        f:close()
+                                    end
+                                end
+                            end,
+                            stderr = function(err, data)
+                                if data then
+                                    local f = io.open(msg_file, "a")
+                                    if f then
+                                        f:write(data)
+                                        f:close()
+                                    end
+                                end
+                            end,
+                            detach = true, -- 即使 Neovim 崩溃，进程也可以独立存在（可选）
+                        })
+                    end)
+                end
+            end)
 
             local uv = vim.uv or vim.loop
             if _G.mqtt_timer then
@@ -77,8 +98,7 @@ return {
 
             vim.api.nvim_create_autocmd("VimLeavePre", {
                 callback = function()
-                    -- 同样使用 [m] 技巧确保精准杀掉订阅进程
-                    os.execute(string.format("pkill -f '[m]osquitto_sub.*%s'", topic))
+                    vim.system({ "pkill", "-f", string.format("[m]osquitto_sub.*%s", topic) })
                     if _G.mqtt_timer then
                         _G.mqtt_timer:stop()
                         _G.mqtt_timer:close()
